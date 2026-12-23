@@ -1,5 +1,7 @@
 # Data Admission Gate
 
+Maintained by [Pouria Jamali](https://github.com/pouriajamali) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 A CSV can pass row checks and still have missing timestamps, stale data or an
 unacknowledged owner decision. This offline .NET 11 / C# 15 CLI reports
 **ADMIT, HOLD or REJECT**
@@ -13,6 +15,13 @@ relative to an explicit historical asOf, provenance decision and data-use decisi
 [Current preview.3 release](https://github.com/pouriajamali/data-admission-gate/releases/tag/v0.1.0-preview.3)
 · [Exact tested runtime source](https://github.com/pouriajamali/data-admission-gate/tree/e48e0bf5ca550fc736c2f6f551c34347f54c00ff)
 · [Input/report contract](docs/CONTRACT.md)
+
+**Dataset review**
+
+```mermaid
+flowchart LR
+    A["CSV and policy"] --> B["Row checks"] --> C["Coverage and freshness"] --> D["ADMIT / HOLD / REJECT"]
+```
 
 ## Smallest runnable example
 
@@ -199,7 +208,7 @@ Documentation update: v0.1.0-preview.1 runtime/source archives remain exact79b55
 Actions are `NOT_RUN_PER_OWNER_INSTRUCTION`; this presentation edit uses local
 documentation checks only.
 
-[CI resource policy](docs/CI-POLICY.md): documentation-only changes get real lightweight document/pipeline checks; source, tag and manual runs retain native validation. Published runtime tags and release assets remain unchanged.
+[CI resource policy](docs/CI-POLICY.md): the workflow definition separates documentation checks from native validation. GitHub Actions is disabled. Published runtime tags and release assets remain unchanged.
 
 ## Source readability
 
