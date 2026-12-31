@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using MarketDataIntegrity;
 
 namespace DataAdmission;
@@ -7,7 +8,7 @@ internal sealed record Axis(string Status, string Basis, string Reason);
 internal sealed record Coverage(int Expected, int Accepted, int ExcludedQuarantined, int Missing, int Unexpected, int Duplicates, int NonAscending, string[] DiagnosticCodes, string Scope = "DECLARED_GRID_ONLY", string ExternalCompleteness = "NOT_PROVEN");
 internal sealed record Freshness(string AsOf, string? LatestAccepted, long? AgeSeconds, int ThresholdSeconds, string ClockAccuracy = "NOT_PROVEN", string ActualSourceFreshness = "NOT_PROVEN");
 internal sealed record Artifact(string File, int Bytes, string Sha256);
-internal sealed record Assessment(string Schema, string Version, string ToolBuild, bool Complete, string Outcome, int ExitCode, string Profile, string Purpose, string DataSha256, string PolicySha256, string? DecisionSha256, bool OwnerDecisionAcknowledged, bool? DecisionBindingMatches, Axis RowQuality, Axis Coverage, Axis Freshness, Axis Provenance, Axis UseLicense, Coverage CoverageDetails, Freshness FreshnessDetails, Artifact[] PrivateArtifacts, string VendorRevision, string CsvSourceProvenance = "UNVERIFIED", string Identity = "NOT_PROVEN", string Authenticity = "NOT_PROVEN", string LegalRights = "NOT_PROVEN", string OriginalSoftwareLicense = "MIT", string Scope = "Offline policy decision only; owner assertions are not verified facts or legal permission proof. No trading/account/service action.");
+internal sealed record Assessment(string Schema, string Version, string ToolBuild, bool Complete, string Outcome, int ExitCode, string Profile, string Purpose, string DataSha256, string PolicySha256, string? DecisionSha256, bool OwnerDecisionAcknowledged, bool? DecisionBindingMatches, Axis RowQuality, Axis Coverage, Axis Freshness, Axis Provenance, Axis UseLicense, Coverage CoverageDetails, Freshness FreshnessDetails, Artifact[] PrivateArtifacts, string VendorRevision, string CsvSourceProvenance = "UNVERIFIED", string Identity = "NOT_PROVEN", string Authenticity = "NOT_PROVEN", string LegalRights = "NOT_PROVEN", string OriginalSoftwareLicense = "MIT", string Scope = "Offline policy decision only; owner assertions are not verified facts or legal permission proof. No trading/account/service action.", [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PolicyVersion = null);
 internal static class Engine
 {
     internal static Action<string, string>? BeforeFinalizeForTests = null;
@@ -107,7 +108,8 @@ internal static class Engine
         Axis[] axes = [rowQuality, coverage, freshness, provenance, license];
         string outcome = binding == false || axes.Any(a => a.Status == "FAIL") ? "REJECT" : axes.Any(a => a.Status == "UNKNOWN") ? "HOLD" : "ADMIT";
         int exit = outcome == "ADMIT" ? 0 : 2;
-        var report = new Assessment("data-admission-report-v1", Contract.Version, Contract.Build, true, outcome, exit, Contract.Profile, Contract.Purpose, input.Hash("input.csv"), input.Hash("policy.json"), decisionBytes == null ? null : Contract.Hash(decisionBytes), acknowledge, binding, rowQuality, coverage, freshness, provenance, license, new(policy.ExpectedTimestamps.Length, accepted.Count, quarantined.Count, missing, unexpected, duplicates, order, examples.ToArray()), new(policy.AsOf, latest, age, policy.MaxAgeSeconds), artifacts.Inventory, Contract.VendorRevision);
+        string schema = policy.Version == null ? Contract.LegacyReport : Contract.VersionedReport;
+        var report = new Assessment(schema, Contract.Version, Contract.Build, true, outcome, exit, Contract.Profile, Contract.Purpose, input.Hash("input.csv"), input.Hash("policy.json"), decisionBytes == null ? null : Contract.Hash(decisionBytes), acknowledge, binding, rowQuality, coverage, freshness, provenance, license, new(policy.ExpectedTimestamps.Length, accepted.Count, quarantined.Count, missing, unexpected, duplicates, order, examples.ToArray()), new(policy.AsOf, latest, age, policy.MaxAgeSeconds), artifacts.Inventory, Contract.VendorRevision, PolicyVersion: policy.Version);
         BeforeFinalizeForTests?.Invoke(bundlePath, destination);
         Safe.Owned(destination, nonce);
         var afterArtifacts = ReadArtifacts(csvRoot);
@@ -115,6 +117,7 @@ internal static class Engine
             throw new Problem("CSV_ARTIFACT_CHANGED");
         byte[] json = Encoding.UTF8.GetBytes(Contract.Serialize(report) + "\n"), text = Encoding.UTF8.GetBytes(
             $"Data Admission Gate: {outcome}\nProfile {Contract.Profile}; purpose {Contract.Purpose}\nRow quality {rowQuality.Status}; coverage {coverage.Status}; freshness {freshness.Status}; provenance {provenance.Status}; useLicense {license.Status}\n" +
+            (policy.Version is null ? "" : $"Policy version {policy.Version}\n") +
             $"rowQuality {rowQuality.Status}; basis {rowQuality.Basis}; reason {rowQuality.Reason}\n" +
             $"coverage {coverage.Status}; basis {coverage.Basis}; reason {coverage.Reason}\n" +
             $"freshness {freshness.Status}; basis {freshness.Basis}; reason {freshness.Reason}\n" +

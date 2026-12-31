@@ -31,6 +31,11 @@ internal static class Program
                     result = Demo.Run(output);
                     exit = 0;
                     break;
+                case ["verify-receipt", var input, var receipt]:
+                    var check = ReceiptVerifier.Run(input, receipt);
+                    result = check;
+                    exit = check.ExitCode;
+                    break;
                 default:
                     throw new Problem("CLI_INVALID");
             }

@@ -37,7 +37,7 @@
     {
       "path": "Directory.Build.props",
       "mode": "100644",
-      "gitBlob": "19202883c93cd4d3fa41cee2f1dae1fefb9e5f80"
+      "gitBlob": "8362beb3cbfa93e42986c52ef17e0047ae745e15"
     },
     {
       "path": "LICENSE",
@@ -52,12 +52,17 @@
     {
       "path": "PROVENANCE.md",
       "mode": "100644",
-      "gitBlob": "ff0166e15e99273ddda9b891af21892012f6adcf"
+      "gitBlob": "f844f4ff7de04bf646ee4c3855b55a871c9f20d8"
     },
     {
       "path": "README.md",
       "mode": "100644",
-      "gitBlob": "5f6182066f7a96d0cd887d451b746458d2f6d8fd"
+      "gitBlob": "bc63051decdd778c312864a2a3743ef7c713d6ce"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "gitBlob": "808ef2813910233e80f7adce18f4bcace88965f5"
     },
     {
       "path": "SIGNING-PUBLIC-KEY.pub",
@@ -87,7 +92,7 @@
     {
       "path": "docs/CONTRACT.md",
       "mode": "100644",
-      "gitBlob": "d313c92bc6a66d894220e3c844968b6b5fee7da4"
+      "gitBlob": "f8a08f026633d2742c12a3dac8492db8719296de"
     },
     {
       "path": "docs/RELEASE-v0.1.0-preview.1.md",
@@ -103,6 +108,11 @@
       "path": "docs/RELEASE-v0.1.0-preview.3.md",
       "mode": "100644",
       "gitBlob": "69540944374e86773a199b32f8daa47edc510e6b"
+    },
+    {
+      "path": "docs/RELEASE-v0.1.0-preview.4.md",
+      "mode": "100644",
+      "gitBlob": "d644445d38f221bd679f7daf05dc95a4ee072aae"
     },
     {
       "path": "docs/SDK11_DELIVERY_HISTORY.md",
@@ -157,17 +167,22 @@
     {
       "path": "src/Admission/Assessment.cs",
       "mode": "100644",
-      "gitBlob": "70e61c0e4e32335fbde8678de48394f14d71e17d"
+      "gitBlob": "8620f8a502bb0ea4be8615265fd6c8d39cf2bb98"
     },
     {
       "path": "src/Admission/Contract.cs",
       "mode": "100644",
-      "gitBlob": "4768604da09c4530f6ec09fb3735eff54f98f395"
+      "gitBlob": "8551fc5bed72b3319b2c479453c8d91b1a31d0b4"
     },
     {
       "path": "src/Admission/Program.cs",
       "mode": "100644",
-      "gitBlob": "c9a957ddb1c47b0d3b83c5a18746995815048f23"
+      "gitBlob": "13aee6c22e1e8d18e033e91c6a913e1743506821"
+    },
+    {
+      "path": "src/Admission/ReceiptVerifier.cs",
+      "mode": "100644",
+      "gitBlob": "96fc1848fbb664aea5de90d7ec8511ce566eff8b"
     },
     {
       "path": "src/Admission/Safe.cs",
@@ -192,12 +207,12 @@
     {
       "path": "tests/Admission.Tests/DecisionOracle.cs",
       "mode": "100644",
-      "gitBlob": "1457c802175abc0274f2c4c35984023a677647b9"
+      "gitBlob": "b4c0c610721ba7b7df2096180031e3b69b141caa"
     },
     {
       "path": "tests/Admission.Tests/Program.cs",
       "mode": "100644",
-      "gitBlob": "0595114c2fa4421de752ea90f2d3e3347c9316ab"
+      "gitBlob": "589b0b32940edae818e73c41bc3a6b39386c2e49"
     },
     {
       "path": "tests/Admission.Tests/packages.lock.json",

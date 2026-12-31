@@ -12,6 +12,16 @@ a previously trusted checkout before accepting a new download. A key and a
 fingerprint obtained together from the same untrusted release are not independent
 identity proof. The key is public; never share or request the private signing key.
 
+## Preview.4 signing key
+
+Preview.4 uses the maintainer's registered GitHub SSH signing key with
+fingerprint `SHA256:bfGqkoLmdzHUZUsipITz8XS/0jb7dx0Yn8NgVAQk8SI` for Git
+objects and the checksum signature. Use the public key asset from the
+[preview.4 release](https://github.com/pouriajamali/data-admission-gate/releases/tag/v0.1.0-preview.4).
+Check the fingerprint through a trusted maintainer channel. In the commands
+below, substitute the preview.4 tag and fingerprint and choose a listed asset.
+The repository-root public key and the original examples identify preview.3.
+
 ## What is signed
 
 The example below verifies **v0.1.0-preview.3**. Its

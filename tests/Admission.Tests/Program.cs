@@ -91,6 +91,7 @@ internal static class Program
         Mechanical();
         SnapshotsAndBounds();
         PathsAndSurface();
+        ReceiptBindings();
         Test("software-mit-is-independent-of-data-rights", () =>
         {
             var r = Assess("software-license", decision: b => Fixtures.Decision(b), ack: true);
@@ -108,6 +109,94 @@ internal static class Program
         Safe.WriteNew(PathFor("receipt.json"), Bytes(Contract.Serialize(receipt) + "\n"));
         Console.WriteLine($"SUMMARY passed={Passed} failed={Failed} skipped={Skipped}");
         return Failed == 0 ? 0 : 1;
+    }
+
+    private static void ReceiptBindings()
+    {
+        byte[] PolicyVersion(string version, int threshold = 60) => Bytes(Contract.Serialize(new
+        {
+            schema = "data-admission-policy-v2",
+            profile = Contract.Profile,
+            purpose = Contract.Purpose,
+            policyVersion = version,
+            asOf = Fixtures.Grid[^1],
+            maxAgeSeconds = threshold,
+            expectedTimestamps = Fixtures.Grid
+        }) + "\n");
+
+        byte[] policy = PolicyVersion("daily-1");
+        string baseline = NewBundle("receipt-source", policy: policy);
+        Fixtures.Decision(baseline);
+        string destination = PathFor("receipt-source-report");
+        var assessed = Cli("assess", baseline, destination, "--ack-owner-decision");
+        string receipt = Path.Combine(destination, "summary.json");
+        Test("receipt-versioned-assessment", () =>
+        {
+            Assert(assessed.Exit == 0 && assessed.Json.GetProperty("schema").GetString() == "data-admission-report-v2");
+            Assert(assessed.Json.GetProperty("policyVersion").GetString() == "daily-1");
+        });
+
+        void Check(string bundle, string file, int exit, string reason)
+        {
+            var result = Cli("verify-receipt", bundle, file);
+            Assert(result.Exit == exit, "WRONG_RECEIPT_EXIT_" + result.Exit);
+            Assert(result.Json.GetProperty("reason").GetString() == reason, "WRONG_RECEIPT_REASON");
+            if (exit != 1)
+                Assert(result.Json.GetProperty("reusable").GetBoolean() == (exit == 0));
+        }
+
+        Test("receipt-unchanged-repeat", () =>
+        {
+            Check(baseline, receipt, 0, "RECEIPT_MATCH");
+            Check(baseline, receipt, 0, "RECEIPT_MATCH");
+            string copy = NewBundle("receipt-copy", policy: policy);
+            Fixtures.Decision(copy);
+            Check(copy, receipt, 0, "RECEIPT_MATCH");
+        });
+        Test("receipt-changed-cell", () =>
+        {
+            string csv = Fixtures.Csv();
+            int volume = csv.IndexOf(",101.00,5", StringComparison.Ordinal) + ",101.00,".Length;
+            string changed = csv[..volume] + "6" + csv[(volume + 1)..];
+            Check(NewBundle("receipt-cell", changed, policy), receipt, 2, "DATASET_CHANGED");
+        });
+        Test("receipt-reordered-rows", () =>
+            Check(NewBundle("receipt-order", Fixtures.Csv(Fixtures.Grid.Reverse()), policy), receipt, 2, "DATASET_CHANGED"));
+        Test("receipt-policy-version-changed", () =>
+            Check(NewBundle("receipt-version", policy: PolicyVersion("daily-2")), receipt, 2, "POLICY_VERSION_CHANGED"));
+        Test("receipt-policy-content-changed-same-version", () =>
+            Check(NewBundle("receipt-content", policy: PolicyVersion("daily-1", 61)), receipt, 2, "POLICY_CONTENT_CHANGED"));
+        Test("receipt-owner-decision-changed", () =>
+        {
+            string changed = NewBundle("receipt-owner", policy: policy);
+            Fixtures.Decision(changed, license: "deny");
+            Check(changed, receipt, 2, "OWNER_DECISION_CHANGED");
+        });
+        Test("receipt-corrupt-files", () =>
+        {
+            string corrupt = PathFor("broken-receipt.json");
+            File.WriteAllBytes(corrupt, Bytes("{"));
+            Check(baseline, corrupt, 1, "JSON_INVALID");
+            Check(NewBundle("receipt-corrupt-policy", policy: Bytes("{")), receipt, 1, "JSON_INVALID");
+            Check(NewBundle("receipt-corrupt-data", "broken\n", policy), receipt, 2, "DATASET_CHANGED");
+        });
+        Test("receipt-hold-is-not-reusable", () =>
+        {
+            string held = PathFor("receipt-held");
+            Assert(Cli("assess", baseline, held).Exit == 2);
+            Check(baseline, Path.Combine(held, "summary.json"), 2, "RECEIPT_NOT_ADMIT");
+        });
+        Test("receipt-legacy-policy-compatible", () =>
+        {
+            string legacy = NewBundle("receipt-legacy");
+            Fixtures.Decision(legacy);
+            string report = PathFor("receipt-legacy-report");
+            var result = Cli("assess", legacy, report, "--ack-owner-decision");
+            Assert(result.Exit == 0 && result.Json.GetProperty("schema").GetString() == "data-admission-report-v1");
+            Assert(!result.Json.TryGetProperty("policyVersion", out _));
+            Check(legacy, Path.Combine(report, "summary.json"), 0, "RECEIPT_MATCH");
+            Check(baseline, Path.Combine(report, "summary.json"), 2, "POLICY_VERSION_CHANGED");
+        });
     }
 
     private static void PolicyAndDecisions()

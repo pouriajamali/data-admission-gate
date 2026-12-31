@@ -19,6 +19,14 @@ Timestamps are exact UTC yyyy-MM-ddTHH:mm:ssZ. Expected grid1..1000 unique ascen
 slots; no inferred calendar. maxAgeSeconds is digits-only integer0..604800. asOf
 is caller-declared historical context, not a verified current/source clock.
 
+Preview.4 also accepts `data-admission-policy-v2`. It has the same fields and
+rules, plus the required `policyVersion` label (1–64 ASCII letters, digits,
+underscores or hyphens, starting with a letter or digit). It writes
+`data-admission-report-v2` with that label and the exact raw policy hash.
+Legacy v1 policies retain the v1 report shape. See the
+[receipt and upgrade guide](RELEASE-v0.1.0-preview.4.md) for reuse checks and
+reason codes.
+
 Optional owner decision exact fields: schema=owner-decision-v1, datasetSha256,
 policySha256, purpose, ownerLabel, evidenceRefs, provenance, useLicense. Hashes64
 lowercase hex; ownerLabel and <=8 unique evidenceRefs use
